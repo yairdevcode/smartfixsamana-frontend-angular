@@ -109,22 +109,18 @@ describe('tokenInterceptor - cabecera de autorización (FRT-003)', () => {
   });
 
   /*
-   * Comportamiento actual sin sesión activa, registrado como defecto DEF-004.
+   * DEF-004, corregido en la evidencia GA11-220501098-AA3-EV01.
    *
-   * El getter AuthService.token devuelve cadena vacía cuando no hay nada en
-   * sessionStorage, y la condición del interceptor es `token != undefined`,
-   * que la cadena vacía satisface. El resultado es una cabecera "Bearer " sin
-   * token en peticiones anónimas.
-   *
-   * Cuando se corrija el interceptor cambiando la condición a `if (token)`,
-   * esta prueba debe pasar a esperar que la cabecera no exista:
-   *   expect(peticion.request.headers.has('Authorization')).toBeFalse();
+   * El getter AuthService.token devuelve cadena vacía cuando no hay sesión.
+   * Antes la condición era `token != undefined`, que la cadena vacía cumple,
+   * y se enviaba una cabecera "Bearer " sin token. Ahora la condición es
+   * `if (token)` y las peticiones anónimas salen sin cabecera.
    */
-  it('sin sesión activa envía la cabecera vacía (DEF-004, pendiente de corrección)', () => {
+  it('sin sesión activa no envía la cabecera Authorization (DEF-004)', () => {
     http.get(URL).subscribe();
 
     const peticion = httpMock.expectOne(URL);
-    expect(peticion.request.headers.get('Authorization')).toBe('Bearer ');
+    expect(peticion.request.headers.has('Authorization')).toBeFalse();
     peticion.flush({});
   });
 });
